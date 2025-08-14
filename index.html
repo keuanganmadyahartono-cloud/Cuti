@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MoCuti Lite — Pengajuan & Persetujuan Cuti</title>
+  <meta name="description" content="Aplikasi cuti sederhana: pengajuan, approval, kalender, ekspor CSV/PDF/ICS. Client-side, siap deploy ke Vercel." />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- libs for PDF export -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">MoCuti <span class="lite">Lite</span></div>
+    <div class="whoami">
+      <input id="inpName" placeholder="Nama Anda" />
+      <select id="selRole" title="Peran">
+        <option value="employee">Karyawan</option>
+        <option value="manager">Atasan</option>
+        <option value="admin">Admin</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs">
+      <button class="tab active" data-tab="requests">Pengajuan</button>
+      <button class="tab" data-tab="calendar">Kalender</button>
+      <button class="tab" data-tab="admin">Admin</button>
+    </nav>
+
+    <!-- Requests -->
+    <section id="tab-requests" class="panel active">
+      <div class="split">
+        <form id="formRequest" class="card">
+          <h2>Form Pengajuan Cuti</h2>
+          <div class="grid">
+            <label>Nama
+              <input id="rqName" required placeholder="Nama karyawan" />
+            </label>
+            <label>NIP/NIK
+              <input id="rqNip" placeholder="opsional" />
+            </label>
+            <label>Departemen
+              <input id="rqDept" placeholder="Contoh: Keuangan" />
+            </label>
+            <label>Jenis Cuti
+              <select id="rqType">
+                <option>Tahunan</option>
+                <option>Sakit</option>
+                <option>Melahirkan</option>
+                <option>Menikah</option>
+                <option>Lainnya</option>
+              </select>
+            </label>
+            <label>Tanggal Mulai
+              <input id="rqStart" type="date" required />
+            </label>
+            <label>Tanggal Selesai
+              <input id="rqEnd" type="date" required />
+            </label>
+            <label>Kontak Selama Cuti
+              <input id="rqContact" placeholder="Nomor/Email" />
+            </label>
+            <label>Catatan
+              <input id="rqNote" placeholder="opsional" />
+            </label>
+          </div>
+          <div class="inline">
+            <span class="muted">Hari kerja (estimasi): <b id="rqDays">0</b> hari</span>
+            <button class="primary" type="submit">+ Ajukan</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <h2>Daftar Pengajuan</h2>
+          <div class="toolbar">
+            <input id="fltSearch" placeholder="Cari nama/jenis/departemen..." />
+            <select id="fltStatus">
+              <option value="">Semua Status</option>
+              <option>Pending</option>
+              <option>Approved</option>
+              <option>Rejected</option>
+            </select>
+            <select id="fltMonth">
+              <option value="">Semua Bulan</option>
+            </select>
+            <button id="btnExportCsv">Ekspor CSV</button>
+            <button id="btnExportPdf">Download PDF</button>
+          </div>
+          <div class="scroll">
+            <table id="tbl">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Nama</th>
+                  <th>Departemen</th>
+                  <th>Jenis</th>
+                  <th>Mulai</th>
+                  <th>Selesai</th>
+                  <th>Hari</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Calendar -->
+    <section id="tab-calendar" class="panel">
+      <div class="card">
+        <h2>Kalender Cuti</h2>
+        <div class="inline">
+          <input type="month" id="calMonth" />
+          <button id="btnIcs">Download ICS</button>
+        </div>
+        <div id="calendar" class="calendar"></div>
+      </div>
+    </section>
+
+    <!-- Admin -->
+    <section id="tab-admin" class="panel">
+      <div class="card">
+        <h2>Setelan (Admin)</h2>
+        <div class="grid">
+          <label>Hari Libur (pisahkan koma, format YYYY-MM-DD)
+            <textarea id="admHolidays" rows="4" placeholder="2025-01-01,2025-04-18"></textarea>
+          </label>
+          <label>Jenis Cuti (satu per baris)
+            <textarea id="admTypes" rows="4" placeholder="Tahunan&#10;Sakit&#10;Melahirkan"></textarea>
+          </label>
+        </div>
+        <div class="inline">
+          <button id="btnSaveAdmin" class="primary">Simpan Setelan</button>
+          <button id="btnWipe" class="danger">Hapus Semua Data (local)</button>
+          <span class="muted" id="adminStat"></span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Tips Deploy</h3>
+        <ol>
+          <li>Unggah folder ini ke GitHub, lalu aktifkan <b>GitHub Pages</b> atau deploy ke <b>Vercel</b>/<b>Netlify</b>.</li>
+          <li>Semuanya berjalan di sisi klien. Untuk multi-user real-time, hubungkan ke backend (mis. Supabase/Firebase).</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="muted small center">© 2025 MoCuti Lite — Client-side demo</footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
